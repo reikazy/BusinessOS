@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BusinessOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════ */
+:root {
+  --bg:        #080E1A;
+  --bg2:       #0D1525;
+  --bg3:       #111D30;
+  --card:      #0F1929;
+  --card2:     #152035;
+  --border:    #1E2E4A;
+  --border2:   #243550;
+  --gold:      #F0C040;
+  --gold2:     #C89820;
+  --gold-dim:  rgba(240,192,64,.12);
+  --blue:      #4A8FFF;
+  --blue-dim:  rgba(74,143,255,.12);
+  --green:     #2DD476;
+  --green-dim: rgba(45,212,118,.1);
+  --red:       #FF5353;
+  --red-dim:   rgba(255,83,83,.1);
+  --orange:    #FF9F3A;
+  --purple:    #A855F7;
+  --text:      #D8E4F8;
+  --text2:     #7A90B4;
+  --text3:     #4A6080;
+  --sidebar-w: 220px;
+  --radius:    10px;
+  --shadow:    0 4px 24px rgba(0,0,0,.4);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  z-index: 100;
+}
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-icon {
+  width: 34px; height: 34px;
+  background: var(--gold);
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 16px;
+  color: var(--bg);
+  flex-shrink: 0;
+}
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700; font-size: 17px;
+  color: var(--text);
+  letter-spacing: -.3px;
+}
+.sidebar-nav { flex: 1; padding: 12px 10px; }
+.nav-label {
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--text3);
+  padding: 8px 8px 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 13.5px; font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  margin-bottom: 1px;
+  border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--card); color: var(--text); }
+.nav-item.active {
+  background: var(--gold-dim);
+  color: var(--gold);
+  border-color: rgba(240,192,64,.2);
+}
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: #fff;
+  font-size: 9px; font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 10px;
+  min-width: 16px;
+  text-align: center;
+}
+.sidebar-footer {
+  padding: 12px 10px;
+  border-top: 1px solid var(--border);
+}
+.user-chip {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.user-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 700;
+  color: var(--bg);
+  flex-shrink: 0;
+}
+.user-info { flex: 1; overflow: hidden; }
+.user-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.user-role { font-size: 10px; color: var(--text3); }
+
+/* ═══════════════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════════════ */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+.topbar {
+  height: 56px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 24px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.topbar-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700; font-size: 18px;
+  color: var(--text);
+}
+.topbar-spacer { flex: 1; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 13px; font-weight: 500;
+  border: 1px solid var(--border2);
+  background: var(--card2);
+  color: var(--text);
+  transition: all .15s;
+}
+.btn:hover { border-color: var(--gold); color: var(--gold); }
+.btn-primary {
+  background: var(--gold);
+  color: var(--bg);
+  border-color: var(--gold);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--gold2); border-color: var(--gold2); color: var(--bg); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-icon {
+  width: 30px; height: 30px;
+  padding: 0; justify-content: center;
+}
+.btn svg { width: 14px; height: 14px; }
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* ═══════════════════════════════════════════
+   PAGES (показывается только одна)
+═══════════════════════════════════════════ */
+.page { display: none; animation: fadeIn .2s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ═══════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.stat-card:hover { border-color: var(--border2); }
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+}
+.stat-card.gold::before  { background: var(--gold); }
+.stat-card.blue::before  { background: var(--blue); }
+.stat-card.green::before { background: var(--green); }
+.stat-card.red::before   { background: var(--red); }
+.stat-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 8px; }
+.stat-value { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 700; color: var(--text); line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--text3); margin-top: 5px; }
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.panel-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--text);
+  letter-spacing: .3px;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title svg { width: 14px; height: 14px; color: var(--gold); }
+.recent-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.recent-item:last-child { border-bottom: none; }
+.recent-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.recent-text { flex: 1; min-width: 0; }
+.recent-title { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-meta  { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* ═══════════════════════════════════════════
+   KANBAN
+═══════════════════════════════════════════ */
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  min-height: calc(100vh - 140px);
+}
+.kanban-col {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  min-height: 400px;
+}
+.kanban-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.kanban-head-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.kanban-head-title { font-size: 12px; font-weight: 600; color: var(--text); flex: 1; }
+.kanban-count {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 11px; font-weight: 600;
+  color: var(--text2);
+  font-family: 'JetBrains Mono', monospace;
+}
+.kanban-cards { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.task-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+}
+.task-card:hover {
+  border-color: var(--border2);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+.task-card-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 8px; line-height: 1.4; }
+.task-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.priority-badge {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 7px; border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.p-critical { background: rgba(255,83,83,.15); color: var(--red); }
+.p-high     { background: rgba(255,159,58,.15); color: var(--orange); }
+.p-medium   { background: rgba(74,143,255,.15); color: var(--blue); }
+.p-low      { background: rgba(45,212,118,.1); color: var(--green); }
+.task-due { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+.task-due.overdue { color: var(--red); }
+.task-assignee-chip {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--text2);
+}
+.mini-avatar {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: grid; place-items: center;
+  font-size: 8px; font-weight: 700;
+  color: var(--bg);
+}
+
+/* ═══════════════════════════════════════════
+   TABLE (Projects, Documents, Team)
+═══════════════════════════════════════════ */
+.table-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; }
+thead { background: var(--bg2); }
+th {
+  padding: 11px 16px;
+  font-size: 11px; font-weight: 600;
+  color: var(--text3);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 12px 16px;
+  font-size: 13.5px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: background .1s; }
+tbody tr:hover { background: var(--card2); }
+
+/* ═══════════════════════════════════════════
+   BADGES / CHIPS
+═══════════════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 9px; border-radius: 5px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.badge-active    { background: var(--green-dim); color: var(--green); }
+.badge-onhold    { background: rgba(255,159,58,.12); color: var(--orange); }
+.badge-completed { background: var(--blue-dim); color: var(--blue); }
+.badge-admin     { background: var(--gold-dim); color: var(--gold); }
+.badge-manager   { background: var(--blue-dim); color: var(--blue); }
+.badge-employee  { background: rgba(168,85,247,.12); color: var(--purple); }
+.badge-contract  { background: var(--gold-dim); color: var(--gold); }
+.badge-invoice   { background: var(--green-dim); color: var(--green); }
+.badge-report    { background: var(--blue-dim); color: var(--blue); }
+.badge-general   { background: rgba(122,144,180,.1); color: var(--text2); }
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  place-items: center;
+}
+.modal-overlay.open { display: grid; }
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 24px;
+  width: 480px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  animation: modalIn .2s ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: scale(.96) translateY(10px); } to { opacity: 1; transform: none; } }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px; font-weight: 700;
+  color: var(--text);
+}
+.modal-close {
+  width: 28px; height: 28px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text2);
+  display: grid; place-items: center;
+  font-size: 16px;
+  transition: all .15s;
+}
+.modal-close:hover { border-color: var(--red); color: var(--red); }
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; }
+.form-input {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13.5px;
+  transition: border-color .15s;
+}
+.form-input:focus { outline: none; border-color: var(--gold); }
+.form-input::placeholder { color: var(--text3); }
+select.form-input option { background: var(--card); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* ═══════════════════════════════════════════
+   TASK DETAIL MODAL
+═══════════════════════════════════════════ */
+.task-detail-modal { width: 560px; }
+.task-detail-status-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.status-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border2);
+  background: var(--bg2);
+  color: var(--text2);
+  transition: all .15s;
+  font-family: 'JetBrains Mono', monospace;
+}
+.status-btn:hover { border-color: var(--border2); color: var(--text); }
+.status-btn.active { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+.comments-section { margin-top: 18px; }
+.comments-title { font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px; }
+.comment-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.comment-author { font-size: 11px; font-weight: 600; color: var(--gold); margin-bottom: 3px; }
+.comment-text { font-size: 13px; color: var(--text); }
+.comment-time { font-size: 10px; color: var(--text3); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+.comment-input-row { display: flex; gap: 8px; margin-top: 10px; }
+
+/* ═══════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════ */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text3);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; opacity: .5; }
+.empty-text { font-size: 14px; }
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast-container {
+  position: fixed; bottom: 20px; right: 20px;
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 9999;
+}
+.toast {
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-radius: 9px;
+  padding: 11px 16px;
+  font-size: 13px;
+  color: var(--text);
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 8px;
+  animation: toastIn .25s ease;
+  min-width: 240px;
+}
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error   { border-left: 3px solid var(--red); }
+@keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+
+/* ═══════════════════════════════════════════
+   SEARCH BAR
+═══════════════════════════════════════════ */
+.search-row { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; }
+.search-input {
+  flex: 1;
+  padding: 8px 12px 8px 36px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  transition: border-color .15s;
+  position: relative;
+}
+.search-input:focus { outline: none; border-color: var(--gold); }
+.search-wrap { position: relative; flex: 1; }
+.search-icon {
+  position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3); pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════
+   LOADING SPINNER
+═══════════════════════════════════════════ */
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 40px; color: var(--text2); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">B</div>
+    <span class="logo-text">BusinessOS</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Главное</div>
+    <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Дашборд
+    </div>
+    <div class="nav-item" data-page="tasks" onclick="navigate('tasks')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Задачи
+      <span class="nav-badge" id="tasks-badge" style="display:none"></span>
+    </div>
+    <div class="nav-item" data-page="projects" onclick="navigate('projects')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7a2 2 0 012-2h5l2 2h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2z"/></svg>
+      Проекты
+    </div>
+    <div class="nav-label" style="margin-top:8px">Ресурсы</div>
+    <div class="nav-item" data-page="documents" onclick="navigate('documents')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Документы
+    </div>
+    <div class="nav-item" data-page="team" onclick="navigate('team')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="17" cy="7" r="4"/><path d="M1 21v-2a4 4 0 014-4h4"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg>
+      Команда
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="user-name">Admin</div>
+        <div class="user-role" id="user-role">Администратор</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════
+     MAIN
+═══════════════════════════════════════ -->
+<div class="main">
+  <header class="topbar">
+    <span class="topbar-title" id="page-title">Дашборд</span>
+    <div class="topbar-spacer"></div>
+    <div id="topbar-actions"></div>
+  </header>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" id="stats-grid">
+        <div class="loading"><div class="spinner"></div> Загрузка...</div>
+      </div>
+      <div class="dash-grid" id="dash-grid"></div>
+    </div>
+
+    <!-- TASKS (Kanban) -->
+    <div class="page" id="page-tasks">
+      <div class="kanban-board" id="kanban-board">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="page" id="page-projects">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="search-input" type="text" placeholder="Поиск проектов..." oninput="filterProjects(this.value)">
+        </div>
+        <button class="btn btn-primary" onclick="openProjectModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Новый проект
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Название</th><th>Статус</th><th>Владелец</th><th>Задач</th><th>Создан</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="projects-tbody"><tr><td colspan="6"><div class="loading"><div class="spinner"></div></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="page" id="page-documents">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="search-input" type="text" placeholder="Поиск документов..." oninput="filterDocs(this.value)">
+        </div>
+        <button class="btn btn-primary" onclick="openDocModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Добавить документ
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Название</th><th>Категория</th><th>Проект</th><th>Загрузил</th><th>Дата</th><th></th></tr>
+          </thead>
+          <tbody id="docs-tbody"><tr><td colspan="6"><div class="loading"><div class="spinner"></div></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TEAM -->
+    <div class="page" id="page-team">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="search-input" type="text" placeholder="Поиск сотрудников..." oninput="filterTeam(this.value)">
+        </div>
+        <button class="btn btn-primary" onclick="openUserModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Добавить сотрудника
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Сотрудник</th><th>Email</th><th>Роль</th><th>Статус</th><th></th></tr>
+          </thead>
+          <tbody id="team-tbody"><tr><td colspan="5"><div class="loading"><div class="spinner"></div></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══════════════════════════════════════
+     MODALS
+═══════════════════════════════════════ -->
+
+<!-- Task Create/Edit -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="task-modal-title">Новая задача</span>
+      <button class="modal-close" onclick="closeModal('task-modal')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Название *</label>
+      <input class="form-input" id="t-title" placeholder="Что нужно сделать?">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Проект</label>
+        <select class="form-input" id="t-project"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Исполнитель</label>
+        <select class="form-input" id="t-assignee"></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Приоритет</label>
+        <select class="form-input" id="t-priority">
+          <option value="Low">Low</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="High">High</option>
+          <option value="Critical">Critical</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Статус</label>
+        <select class="form-input" id="t-status">
+          <option value="Todo">Todo</option>
+          <option value="InProgress">In Progress</option>
+          <option value="Review">Review</option>
+          <option value="Done">Done</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Дедлайн</label>
+      <input class="form-input" type="date" id="t-due">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('task-modal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveTask()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Task Detail -->
+<div class="modal-overlay" id="task-detail-modal">
+  <div class="modal task-detail-modal">
+    <div class="modal-header">
+      <span class="modal-title" id="td-title"></span>
+      <button class="modal-close" onclick="closeModal('task-detail-modal')">×</button>
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:12px">
+      <span id="td-project"></span> · <span id="td-assignee"></span> · <span id="td-due"></span>
+    </div>
+    <div class="task-detail-status-row" id="td-status-row"></div>
+    <div class="comments-section">
+      <div class="comments-title">Комментарии</div>
+      <div id="td-comments"></div>
+      <div class="comment-input-row">
+        <input class="form-input" id="comment-input" placeholder="Написать комментарий...">
+        <button class="btn btn-primary btn-sm" onclick="addComment()">Отправить</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="color:var(--red);border-color:var(--red)" onclick="deleteCurrentTask()">Удалить задачу</button>
+      <button class="btn" onclick="closeModal('task-detail-modal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Project Modal -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="project-modal-title">Новый проект</span>
+      <button class="modal-close" onclick="closeModal('project-modal')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Название *</label>
+      <input class="form-input" id="p-name" placeholder="Название проекта">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Статус</label>
+        <select class="form-input" id="p-status">
+          <option value="Active">Active</option>
+          <option value="OnHold">On Hold</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Владелец</label>
+        <select class="form-input" id="p-owner"></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('project-modal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveProject()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Document Modal -->
+<div class="modal-overlay" id="doc-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Новый документ</span>
+      <button class="modal-close" onclick="closeModal('doc-modal')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Название *</label>
+      <input class="form-input" id="d-name" placeholder="Название файла">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Категория</label>
+        <select class="form-input" id="d-category">
+          <option value="General">General</option>
+          <option value="Contract">Contract</option>
+          <option value="Invoice">Invoice</option>
+          <option value="Report">Report</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Проект</label>
+        <select class="form-input" id="d-project"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Загрузил</label>
+      <select class="form-input" id="d-uploader"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('doc-modal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveDoc()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div class="modal-overlay" id="user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="user-modal-title">Новый сотрудник</span>
+      <button class="modal-close" onclick="closeModal('user-modal')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Имя *</label>
+      <input class="form-input" id="u-name" placeholder="Полное имя">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email *</label>
+      <input class="form-input" type="email" id="u-email" placeholder="email@company.ru">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Роль</label>
+      <select class="form-input" id="u-role">
+        <option value="Employee">Employee</option>
+        <option value="Manager">Manager</option>
+        <option value="Admin">Admin</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('user-modal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveUser()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  CONFIG & STATE
+// ═══════════════════════════════════════════
+const API = '';   // пустая строка = тот же origin
+
+const state = {
+  currentPage: 'dashboard',
+  users: [], projects: [], tasks: [], documents: [],
+  currentTaskId: null,
+  editProjectId: null,
+  editUserId: null,
+};
+
+// ═══════════════════════════════════════════
+//  API HELPERS
+// ═══════════════════════════════════════════
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (!res.ok) throw new Error(await res.text());
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+const GET    = path         => api('GET',    path);
+const POST   = (path, body) => api('POST',   path, body);
+const PUT    = (path, body) => api('PUT',    path, body);
+const DELETE = path         => api('DELETE', path);
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span> ${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard: 'Дашборд',
+  tasks:     'Задачи',
+  projects:  'Проекты',
+  documents: 'Документы',
+  team:      'Команда',
+};
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+  document.getElementById('page-title').textContent = PAGE_TITLES[page];
+  state.currentPage = page;
+  loadPage(page);
+  updateTopbarActions(page);
+}
+
+function updateTopbarActions(page) {
+  const el = document.getElementById('topbar-actions');
+  const actions = {
+    tasks:     `<button class="btn btn-primary" onclick="openTaskModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Новая задача</button>`,
+    dashboard: '',
+    projects:  '',
+    documents: '',
+    team:      '',
+  };
+  el.innerHTML = actions[page] || '';
+}
+
+// ═══════════════════════════════════════════
+//  LOAD PAGE
+// ═══════════════════════════════════════════
+async function loadPage(page) {
+  if (page === 'dashboard') await loadDashboard();
+  if (page === 'tasks')     await loadKanban();
+  if (page === 'projects')  await loadProjects();
+  if (page === 'documents') await loadDocuments();
+  if (page === 'team')      await loadTeam();
+}
+
+// ═══════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('ru-RU', { day:'2-digit', month:'short' });
+}
+
+function isOverdue(d) {
+  if (!d) return false;
+  return new Date(d) < new Date() && new Date(d).toDateString() !== new Date().toDateString();
+}
+
+function initials(name) {
+  if (!name) return '?';
+  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+}
+
+const STATUS_COLOR = {
+  Todo:       '#7A90B4',
+  InProgress: '#F0C040',
+  Review:     '#A855F7',
+  Done:       '#2DD476',
+};
+const STATUS_LABEL = {
+  Todo: 'К выполнению', InProgress: 'В работе',
+  Review: 'На проверке', Done: 'Готово',
+};
+
+// ═══════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════
+async function loadDashboard() {
+  try {
+    const [dash, tasks] = await Promise.all([
+      GET('/api/dashboard'),
+      GET('/api/tasks'),
+    ]);
+    state.tasks = tasks;
+
+    const statsEl = document.getElementById('stats-grid');
+    statsEl.innerHTML = `
+      <div class="stat-card gold">
+        <div class="stat-label">Всего проектов</div>
+        <div class="stat-value">${dash.totalProjects}</div>
+        <div class="stat-sub">активных</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Активные задачи</div>
+        <div class="stat-value">${dash.activeTasks}</div>
+        <div class="stat-sub">не завершено</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Дедлайн сегодня</div>
+        <div class="stat-value">${dash.tasksDueToday}</div>
+        <div class="stat-sub">требуют внимания</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Завершено</div>
+        <div class="stat-value">${dash.tasksByStatus?.find(s=>s.status==='Done')?.count || 0}</div>
+        <div class="stat-sub">задач выполнено</div>
+      </div>
+    `;
+
+    const recent = (dash.recentTasks || []).map(t => `
+      <div class="recent-item">
+        <div class="recent-dot" style="background:${STATUS_COLOR[t.status] || '#7A90B4'}"></div>
+        <div class="recent-text">
+          <div class="recent-title">${t.title}</div>
+          <div class="recent-meta">${STATUS_LABEL[t.status] || t.status} · ${t.assignee?.name || 'Не назначен'}</div>
+        </div>
+        <span style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace">${fmtDate(t.updatedAt)}</span>
+      </div>
+    `).join('') || '<div class="empty"><div class="empty-text">Нет задач</div></div>';
+
+    // Статистика по статусам
+    const statuses = ['Todo','InProgress','Review','Done'];
+    const total = dash.tasksByStatus?.reduce((a,b) => a + b.count, 0) || 1;
+    const bars = statuses.map(s => {
+      const item = dash.tasksByStatus?.find(x => x.status === s);
+      const cnt  = item?.count || 0;
+      const pct  = Math.round(cnt / total * 100);
+      return `
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px">
+            <span>${STATUS_LABEL[s]}</span>
+            <span style="font-family:'JetBrains Mono',monospace;color:var(--text2)">${cnt}</span>
+          </div>
+          <div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:${STATUS_COLOR[s]};border-radius:3px;transition:width .4s"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    document.getElementById('dash-grid').innerHTML = `
+      <div class="panel">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Последние обновления
+        </div>
+        ${recent}
+      </div>
+      <div class="panel">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Задачи по статусам
+        </div>
+        ${bars}
+      </div>
+    `;
+
+    // Обновить бейдж задач
+    const overdueCount = tasks.filter(t => isOverdue(t.dueDate) && t.status !== 'Done').length;
+    const badge = document.getElementById('tasks-badge');
+    if (overdueCount > 0) {
+      badge.textContent = overdueCount;
+      badge.style.display = '';
+    } else badge.style.display = 'none';
+
+  } catch(e) {
+    console.error(e);
+    toast('Ошибка загрузки дашборда', 'error');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  KANBAN
+// ═══════════════════════════════════════════
+async function loadKanban() {
+  try {
+    const [tasks, users, projects] = await Promise.all([
+      GET('/api/tasks'),
+      GET('/api/users'),
+      GET('/api/projects'),
+    ]);
+    state.tasks    = tasks;
+    state.users    = users;
+    state.projects = projects;
+    renderKanban();
+  } catch(e) { toast('Ошибка загрузки задач','error'); }
+}
+
+function renderKanban() {
+  const statuses = ['Todo','InProgress','Review','Done'];
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = statuses.map(status => {
+    const cards = state.tasks.filter(t => t.status === status);
+    const cardsHtml = cards.length ? cards.map(taskCard).join('') :
+      `<div style="text-align:center;padding:24px;color:var(--text3);font-size:12px">Нет задач</div>`;
+    return `
+      <div class="kanban-col">
+        <div class="kanban-head">
+          <div class="kanban-head-dot" style="background:${STATUS_COLOR[status]}"></div>
+          <span class="kanban-head-title">${STATUS_LABEL[status]}</span>
+          <span class="kanban-count">${cards.length}</span>
+        </div>
+        <div class="kanban-cards">${cardsHtml}</div>
+      </div>`;
+  }).join('');
+}
+
+function taskCard(t) {
+  const over = isOverdue(t.dueDate) && t.status !== 'Done';
+  const user = state.users.find(u => u.id === t.assigneeId);
+  const assigneeHtml = user ? `
+    <div class="task-assignee-chip">
+      <div class="mini-avatar">${initials(user.name)}</div>
+      <span>${user.name.split(' ')[0]}</span>
+    </div>` : '';
+  return `
+    <div class="task-card" onclick="openTaskDetail(${t.id})">
+      <div class="task-card-title">${t.title}</div>
+      <div class="task-card-meta">
+        <span class="priority-badge p-${t.priority.toLowerCase()}">${t.priority}</span>
+        ${assigneeHtml}
+        ${t.dueDate ? `<span class="task-due ${over ? 'overdue' : ''}">${fmtDate(t.dueDate)}</span>` : ''}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  PROJECTS
+// ═══════════════════════════════════════════
+async function loadProjects() {
+  try {
+    const [projects, users] = await Promise.all([GET('/api/projects'), GET('/api/users')]);
+    state.projects = projects;
+    state.users    = users;
+    renderProjects(projects);
+  } catch(e) { toast('Ошибка загрузки проектов','error'); }
+}
+
+function renderProjects(list) {
+  const tbody = document.getElementById('projects-tbody');
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">📁</div><div class="empty-text">Проектов пока нет</div></div></td></tr>`; return; }
+  const statusBadge = s => ({Active:'badge-active',OnHold:'badge-onhold',Completed:'badge-completed'})[s] || '';
+  tbody.innerHTML = list.map(p => `
+    <tr>
+      <td><strong>${p.name}</strong></td>
+      <td><span class="badge ${statusBadge(p.status)}">${p.status}</span></td>
+      <td>${p.owner?.name || '—'}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${p.tasks?.length || 0}</td>
+      <td style="color:var(--text3)">${fmtDate(p.createdAt)}</td>
+      <td>
+        <button class="btn btn-sm" onclick="editProject(${p.id})">Изменить</button>
+        <button class="btn btn-sm" style="color:var(--red);margin-left:4px" onclick="deleteProject(${p.id})">✕</button>
+      </td>
+    </tr>`).join('');
+}
+
+function filterProjects(q) {
+  const f = state.projects.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
+  renderProjects(f);
+}
+
+// ═══════════════════════════════════════════
+//  DOCUMENTS
+// ═══════════════════════════════════════════
+async function loadDocuments() {
+  try {
+    const [docs, users, projects] = await Promise.all([
+      GET('/api/documents'), GET('/api/users'), GET('/api/projects')
+    ]);
+    state.documents = docs;
+    state.users     = users;
+    state.projects  = projects;
+    renderDocs(docs);
+  } catch(e) { toast('Ошибка загрузки документов','error'); }
+}
+
+function renderDocs(list) {
+  const tbody = document.getElementById('docs-tbody');
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">📄</div><div class="empty-text">Документов пока нет</div></div></td></tr>`; return; }
+  const catBadge = c => ({Contract:'badge-contract',Invoice:'badge-invoice',Report:'badge-report',General:'badge-general'})[c]||'badge-general';
+  tbody.innerHTML = list.map(d => `
+    <tr>
+      <td><strong>${d.name}</strong></td>
+      <td><span class="badge ${catBadge(d.category)}">${d.category}</span></td>
+      <td>${state.projects.find(p=>p.id===d.projectId)?.name || '—'}</td>
+      <td>${d.uploadedBy?.name || '—'}</td>
+      <td style="color:var(--text3)">${fmtDate(d.createdAt)}</td>
+      <td>
+        <button class="btn btn-sm" style="color:var(--red)" onclick="deleteDoc(${d.id})">✕</button>
+      </td>
+    </tr>`).join('');
+}
+
+function filterDocs(q) {
+  const f = state.documents.filter(d => d.name.toLowerCase().includes(q.toLowerCase()));
+  renderDocs(f);
+}
+
+// ═══════════════════════════════════════════
+//  TEAM
+// ═══════════════════════════════════════════
+async function loadTeam() {
+  try {
+    const users = await GET('/api/users');
+    state.users = users;
+    renderTeam(users);
+  } catch(e) { toast('Ошибка загрузки команды','error'); }
+}
+
+function renderTeam(list) {
+  const tbody = document.getElementById('team-tbody');
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Сотрудников нет</div></div></td></tr>`; return; }
+  const roleBadge = r => ({Admin:'badge-admin',Manager:'badge-manager',Employee:'badge-employee'})[r]||'badge-employee';
+  tbody.innerHTML = list.map(u => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="user-avatar" style="width:32px;height:32px;font-size:12px">${initials(u.name)}</div>
+          <strong>${u.name}</strong>
+        </div>
+      </td>
+      <td style="color:var(--text2);font-family:'JetBrains Mono',monospace;font-size:12px">${u.email}</td>
+      <td><span class="badge ${roleBadge(u.role)}">${u.role}</span></td>
+      <td><span class="badge ${u.isActive ? 'badge-active' : 'badge-onhold'}">${u.isActive ? 'Активен' : 'Деактивирован'}</span></td>
+      <td>
+        <button class="btn btn-sm" onclick="editUser(${u.id})">Изменить</button>
+        ${u.isActive ? `<button class="btn btn-sm" style="color:var(--red);margin-left:4px" onclick="deactivateUser(${u.id})">✕</button>` : ''}
+      </td>
+    </tr>`).join('');
+}
+
+function filterTeam(q) {
+  const f = state.users.filter(u => u.name.toLowerCase().includes(q.toLowerCase()) || u.email.toLowerCase().includes(q.toLowerCase()));
+  renderTeam(f);
+}
+
+// ═══════════════════════════════════════════
+//  TASK MODAL
+// ═══════════════════════════════════════════
+let editTaskId = null;
+
+function populateSelects() {
+  const projOpts = `<option value="">— Без проекта —</option>` +
+    state.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  const userOpts = `<option value="">— Не назначен —</option>` +
+    state.users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+  ['t-project','p-owner','d-project'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && id === 't-project') el.innerHTML = projOpts;
+    if (el && id === 'p-owner')   el.innerHTML = userOpts;
+    if (el && id === 'd-project') el.innerHTML = projOpts;
+  });
+  document.getElementById('t-assignee').innerHTML = userOpts;
+  document.getElementById('d-uploader').innerHTML = userOpts;
+}
+
+async function openTaskModal(id = null) {
+  if (!state.users.length || !state.projects.length) {
+    const [u, p] = await Promise.all([GET('/api/users'), GET('/api/projects')]);
+    state.users = u; state.projects = p;
+  }
+  populateSelects();
+  editTaskId = id;
+  document.getElementById('task-modal-title').textContent = id ? 'Редактировать задачу' : 'Новая задача';
+  if (id) {
+    const t = state.tasks.find(x => x.id === id) || await GET(`/api/tasks`).then(ts => ts.find(x=>x.id===id));
+    document.getElementById('t-title').value     = t.title;
+    document.getElementById('t-project').value   = t.projectId || '';
+    document.getElementById('t-assignee').value  = t.assigneeId || '';
+    document.getElementById('t-priority').value  = t.priority;
+    document.getElementById('t-status').value    = t.status;
+    document.getElementById('t-due').value       = t.dueDate ? t.dueDate.split('T')[0] : '';
+  } else {
+    ['t-title'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('t-priority').value = 'Medium';
+    document.getElementById('t-status').value   = 'Todo';
+    document.getElementById('t-due').value      = '';
+  }
+  openModal('task-modal');
+}
+
+async function saveTask() {
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) { toast('Введите название задачи', 'error'); return; }
+  const body = {
+    title,
+    projectId:  +document.getElementById('t-project').value  || null,
+    assigneeId: +document.getElementById('t-assignee').value || null,
+    priority:   document.getElementById('t-priority').value,
+    status:     document.getElementById('t-status').value,
+    dueDate:    document.getElementById('t-due').value || null,
+  };
+  try {
+    if (editTaskId) {
+      await PUT(`/api/tasks/${editTaskId}`, body);
+      toast('Задача обновлена');
+    } else {
+      await POST('/api/tasks', body);
+      toast('Задача создана');
+    }
+    closeModal('task-modal');
+    await loadKanban();
+  } catch(e) { toast('Ошибка сохранения', 'error'); }
+}
+
+// ═══════════════════════════════════════════
+//  TASK DETAIL
+// ═══════════════════════════════════════════
+async function openTaskDetail(id) {
+  state.currentTaskId = id;
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  const user    = state.users.find(u => u.id === t.assigneeId);
+  const project = state.projects.find(p => p.id === t.projectId);
+  document.getElementById('td-title').textContent    = t.title;
+  document.getElementById('td-project').textContent  = project?.name || '—';
+  document.getElementById('td-assignee').textContent = user?.name || 'Не назначен';
+  document.getElementById('td-due').textContent      = t.dueDate ? `Дедлайн: ${fmtDate(t.dueDate)}` : '';
+
+  const statuses = ['Todo','InProgress','Review','Done'];
+  document.getElementById('td-status-row').innerHTML = statuses.map(s =>
+    `<button class="status-btn ${t.status === s ? 'active' : ''}" onclick="changeTaskStatus(${id},'${s}')">${STATUS_LABEL[s]}</button>`
+  ).join('');
+
+  await loadComments(id);
+  openModal('task-detail-modal');
+}
+
+async function changeTaskStatus(id, newStatus) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  try {
+    await PUT(`/api/tasks/${id}`, { ...t, status: newStatus });
+    t.status = newStatus;
+    toast(`Статус: ${STATUS_LABEL[newStatus]}`);
+    renderKanban();
+    // обновить кнопки в модале
+    document.querySelectorAll('.status-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent === STATUS_LABEL[newStatus]);
+    });
+  } catch(e) { toast('Ошибка', 'error'); }
+}
+
+async function loadComments(taskId) {
+  try {
+    const comments = await GET(`/api/tasks/${taskId}/comments`);
+    const el = document.getElementById('td-comments');
+    if (!comments.length) { el.innerHTML = `<div style="color:var(--text3);font-size:12px;padding:8px 0">Комментариев пока нет</div>`; return; }
+    el.innerHTML = comments.map(c => `
+      <div class="comment-item">
+        <div class="comment-author">${c.user?.name || 'Аноним'}</div>
+        <div class="comment-text">${c.content}</div>
+        <div class="comment-time">${new Date(c.createdAt).toLocaleString('ru-RU')}</div>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+async function addComment() {
+  const input   = document.getElementById('comment-input');
+  const content = input.value.trim();
+  if (!content || !state.currentTaskId) return;
+  try {
+    await POST(`/api/tasks/${state.currentTaskId}/comments`, { content, userId: 1 });
+    input.value = '';
+    await loadComments(state.currentTaskId);
+    toast('Комментарий добавлен');
+  } catch(e) { toast('Ошибка', 'error'); }
+}
+
+async function deleteCurrentTask() {
+  if (!state.currentTaskId) return;
+  if (!confirm('Удалить задачу?')) return;
+  try {
+    await DELETE(`/api/tasks/${state.currentTaskId}`);
+    closeModal('task-detail-modal');
+    toast('Задача удалена');
+    await loadKanban();
+  } catch(e) { toast('Ошибка удаления', 'error'); }
+}
+
+// ═══════════════════════════════════════════
+//  PROJECT MODAL
+// ═══════════════════════════════════════════
+async function openProjectModal(id = null) {
+  if (!state.users.length) state.users = await GET('/api/users');
+  populateSelects();
+  state.editProjectId = id;
+  document.getElementById('project-modal-title').textContent = id ? 'Редактировать проект' : 'Новый проект';
+  if (id) {
+    const p = state.projects.find(x => x.id === id);
+    document.getElementById('p-name').value   = p.name;
+    document.getElementById('p-status').value = p.status;
+    document.getElementById('p-owner').value  = p.ownerId;
+  } else {
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-status').value = 'Active';
+  }
+  openModal('project-modal');
+}
+
+async function saveProject() {
+  const name = document.getElementById('p-name').value.trim();
+  if (!name) { toast('Введите название', 'error'); return; }
+  const body = {
+    name,
+    status:  document.getElementById('p-status').value,
+    ownerId: +document.getElementById('p-owner').value || 1,
+  };
+  try {
+    if (state.editProjectId) {
+      await PUT(`/api/projects/${state.editProjectId}`, body);
+      toast('Проект обновлён');
+    } else {
+      await POST('/api/projects', body);
+      toast('Проект создан');
+    }
+    closeModal('project-modal');
+    await loadProjects();
+  } catch(e) { toast('Ошибка', 'error'); }
+}
+
+async function editProject(id) { await openProjectModal(id); }
+
+async function deleteProject(id) {
+  if (!confirm('Удалить проект?')) return;
+  try {
+    await DELETE(`/api/projects/${id}`);
+    toast('Проект удалён');
+    await loadProjects();
+  } catch(e) { toast('Ошибка', 'error'); }
+}
+
+// ═══════════════════════════════════════════
+//  DOCUMENT MODAL
+// ═══════════════════════════════════════════
+async function openDocModal() {
+  if (!state.users.length)    state.users    = await GET('/api/users');
+  if (!state.projects.length) state.projects = await GET('/api/projects');
+  populateSelects();
+  document.getElementById('d-name').value = '';
+  openModal('doc-modal');
+}
+
+async function saveDoc() {
+  const name = document.getElementById('d-name').value.trim();
+  if (!name) { toast('Введите название', 'error'); return; }
+  const body = {
+    name,
+    category:     document.getElementById('d-category').value,
+    projectId:    +document.getElementById('d-project').value  || null,
+    uploadedById: +document.getElementById('d-uploader').value || null,
+  };
+  try {
+    await POST('/api/documents', body);
+    toast('Документ добавлен');
+    closeModal('doc-modal');
+    await loadDocuments();
+  } catch(e) { toast('Ошибка', 'error'); }
+}
+
+async function deleteDoc(id) {
+  if (!confirm('Удалить документ?')) return;
+  try {
+    await DELETE(`/api/documents/${id}`);
+    toast('Документ удалён');
+    await loadDocuments();
+  } catch(e) { toast('Ошибка', 'error'); }
+}
+
+// ═══════════════════════════════════════════
+//  USER MODAL
+// ═══════════════════════════════════════════
+async function openUserModal(id = null) {
+  state.editUserId = id;
+  document.getElementById('user-modal-title').textContent = id ? 'Редактировать сотрудника' : 'Новый сотрудник';
+  if (id) {
+    const u = state.users.find(x => x.id === id);
+    document.getElementById('u-name').value  = u.name;
+    document.getElementById('u-email').value = u.email;
+    document.getElementById('u-role').value  = u.role;
+  } else {
+    ['u-name','u-email'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('u-role').value = 'Employee';
+  }
+  openModal('user-modal');
+}
+
+async function saveUser() {
+  const name  = document.getElementById('u-name').value.trim();
+  const email = document.getElementById('u-email').value.trim();
+  if (!name || !email) { toast('Заполните все поля', 'error'); return; }
+  const body = { name, email, role: document.getElementById('u-role').value };
+  try {
+    if (state.editUserId) {
+      await PUT(`/api/users/${state.editUserId}`, body);
+      toast('Данные обновлены');
+    } else {
+      await POST('/api/users', body);
+      toast('Сотрудник добавлен');
+    }
+    closeModal('user-modal');
+    await loadTeam();
+  } catch(e) { toast(e.message || 'Ошибка', 'error'); }
+}
+
+async function editUser(id) { await openUserModal(id); }
+
+async function deactivateUser(id) {
+  if (!confirm('Деактивировать сотрудника?')) return;
+  try {
+    await DELETE(`/api/users/${id}`);
+    toast('Сотрудник деактивирован');
+    await loadTeam();
+  } catch(e) { toast('Ошибка', 'error'); }
+}
+
+// ═══════════════════════════════════════════
+//  MODAL HELPERS
+// ═══════════════════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Закрытие по клику на оверлей
+document.querySelectorAll('.modal-overlay').forEach(el =>
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); })
+);
+
+// Enter в инпутах
+document.getElementById('comment-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addComment();
+});
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+async function init() {
+  try {
+    const users = await GET('/api/users');
+    state.users = users;
+    const admin = users.find(u => u.role === 'Admin') || users[0];
+    if (admin) {
+      document.getElementById('user-name').textContent  = admin.name;
+      document.getElementById('user-role').textContent  = admin.role;
+      document.getElementById('user-avatar').textContent = initials(admin.name);
+    }
+  } catch(e) { console.warn('Не удалось загрузить пользователей'); }
+  await loadDashboard();
+}
+
+init();
+</script>
+</body>
+</html>
