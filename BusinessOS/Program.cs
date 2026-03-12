@@ -1,11 +1,8 @@
 using BusinessOS.Data;
 using BusinessOS.Models;
 using BusinessOS.Services;
-using MailKit.Net.Smtp;
-using MailKit.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using MimeKit;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,9 +15,14 @@ builder.Services.Configure<SmtpSettings>(
 
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddHostedService<DeadlineCheckerService>();
-builder.Services.AddOpenApi();
 
-// ← ИСПРАВЛЕНИЕ циклических ссылок
+// .NET 8: Swashbuckle instead of MapOpenApi
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new() { Title = "BusinessOS API", Version = "v1" });
+});
+
 builder.Services.ConfigureHttpJsonOptions(opt =>
     opt.SerializerOptions.ReferenceHandler =
         System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
@@ -41,7 +43,12 @@ using (var scope = app.Services.CreateScope())
 app.UseCors();
 app.UseDefaultFiles();
 app.UseStaticFiles();
-if (app.Environment.IsDevelopment()) app.MapOpenApi();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "BusinessOS v1"));
+}
 
 // ════════════════════════════════════════
 //  USERS
@@ -51,12 +58,14 @@ app.MapGet("/api/users", async (AppDbContext db) =>
     Results.Ok(await db.Users
         .Where(u => u.IsActive)
         .OrderBy(u => u.Name)
-        .ToListAsync()));
+        .ToListAsync()))
+    .WithTags("Users");
 
 app.MapGet("/api/users/{id:int}", async (int id, AppDbContext db) =>
     await db.Users.FindAsync(id) is User u
         ? Results.Ok(u)
-        : Results.NotFound());
+        : Results.NotFound())
+    .WithTags("Users");
 
 app.MapPost("/api/users", async (User user, AppDbContext db) =>
 {
@@ -66,7 +75,7 @@ app.MapPost("/api/users", async (User user, AppDbContext db) =>
     db.Users.Add(user);
     await db.SaveChangesAsync();
     return Results.Created($"/api/users/{user.Id}", user);
-});
+}).WithTags("Users");
 
 app.MapPut("/api/users/{id:int}", async (int id, User input, AppDbContext db) =>
 {
@@ -77,7 +86,7 @@ app.MapPut("/api/users/{id:int}", async (int id, User input, AppDbContext db) =>
     user.Role = input.Role;
     await db.SaveChangesAsync();
     return Results.Ok(user);
-});
+}).WithTags("Users");
 
 app.MapDelete("/api/users/{id:int}", async (int id, AppDbContext db) =>
 {
@@ -86,7 +95,7 @@ app.MapDelete("/api/users/{id:int}", async (int id, AppDbContext db) =>
     user.IsActive = false;
     await db.SaveChangesAsync();
     return Results.NoContent();
-});
+}).WithTags("Users");
 
 // ════════════════════════════════════════
 //  PROJECTS
@@ -97,7 +106,8 @@ app.MapGet("/api/projects", async (AppDbContext db) =>
         .Include(p => p.Owner)
         .Include(p => p.Tasks)
         .OrderByDescending(p => p.CreatedAt)
-        .ToListAsync()));
+        .ToListAsync()))
+    .WithTags("Projects");
 
 app.MapGet("/api/projects/{id:int}", async (int id, AppDbContext db) =>
     await db.Projects
@@ -105,7 +115,8 @@ app.MapGet("/api/projects/{id:int}", async (int id, AppDbContext db) =>
         .Include(p => p.Documents)
         .FirstOrDefaultAsync(p => p.Id == id) is Project p
         ? Results.Ok(p)
-        : Results.NotFound());
+        : Results.NotFound())
+    .WithTags("Projects");
 
 app.MapPost("/api/projects", async (Project project, AppDbContext db) =>
 {
@@ -113,7 +124,7 @@ app.MapPost("/api/projects", async (Project project, AppDbContext db) =>
     db.Projects.Add(project);
     await db.SaveChangesAsync();
     return Results.Created($"/api/projects/{project.Id}", project);
-});
+}).WithTags("Projects");
 
 app.MapPut("/api/projects/{id:int}", async (int id, Project input, AppDbContext db) =>
 {
@@ -125,7 +136,7 @@ app.MapPut("/api/projects/{id:int}", async (int id, Project input, AppDbContext 
     proj.UpdatedAt = DateTime.UtcNow;
     await db.SaveChangesAsync();
     return Results.Ok(proj);
-});
+}).WithTags("Projects");
 
 app.MapDelete("/api/projects/{id:int}", async (int id, AppDbContext db) =>
 {
@@ -134,7 +145,7 @@ app.MapDelete("/api/projects/{id:int}", async (int id, AppDbContext db) =>
     db.Projects.Remove(proj);
     await db.SaveChangesAsync();
     return Results.NoContent();
-});
+}).WithTags("Projects");
 
 // ════════════════════════════════════════
 //  TASKS
@@ -156,7 +167,7 @@ app.MapGet("/api/tasks", async (
     if (assigneeId != null) q = q.Where(t => t.AssigneeId == assigneeId);
 
     return Results.Ok(await q.OrderByDescending(t => t.CreatedAt).ToListAsync());
-});
+}).WithTags("Tasks");
 
 app.MapPost("/api/tasks", async (
     TaskItem task,
@@ -180,7 +191,7 @@ app.MapPost("/api/tasks", async (
     }
 
     return Results.Created($"/api/tasks/{task.Id}", task);
-});
+}).WithTags("Tasks");
 
 app.MapPut("/api/tasks/{id:int}", async (
     int id,
@@ -210,7 +221,7 @@ app.MapPut("/api/tasks/{id:int}", async (
             task.Title, task.Status);
 
     return Results.Ok(task);
-});
+}).WithTags("Tasks");
 
 app.MapDelete("/api/tasks/{id:int}", async (int id, AppDbContext db) =>
 {
@@ -219,7 +230,7 @@ app.MapDelete("/api/tasks/{id:int}", async (int id, AppDbContext db) =>
     db.Tasks.Remove(task);
     await db.SaveChangesAsync();
     return Results.NoContent();
-});
+}).WithTags("Tasks");
 
 // ════════════════════════════════════════
 //  COMMENTS
@@ -230,7 +241,8 @@ app.MapGet("/api/tasks/{taskId:int}/comments", async (int taskId, AppDbContext d
         .Include(c => c.User)
         .Where(c => c.TaskId == taskId)
         .OrderBy(c => c.CreatedAt)
-        .ToListAsync()));
+        .ToListAsync()))
+    .WithTags("Comments");
 
 app.MapPost("/api/tasks/{taskId:int}/comments", async (
     int taskId,
@@ -255,7 +267,7 @@ app.MapPost("/api/tasks/{taskId:int}/comments", async (
             task.Title, comment.Content);
 
     return Results.Created($"/api/tasks/{taskId}/comments/{comment.Id}", comment);
-});
+}).WithTags("Comments");
 
 // ════════════════════════════════════════
 //  DOCUMENTS
@@ -270,10 +282,8 @@ app.MapGet("/api/documents", async (AppDbContext db, int? projectId) =>
     if (projectId.HasValue)
         q = q.Where(d => d.ProjectId == projectId);
 
-    return Results.Ok(await q
-        .OrderByDescending(d => d.CreatedAt)
-        .ToListAsync());
-});
+    return Results.Ok(await q.OrderByDescending(d => d.CreatedAt).ToListAsync());
+}).WithTags("Documents");
 
 app.MapPost("/api/documents", async (Document doc, AppDbContext db) =>
 {
@@ -281,7 +291,7 @@ app.MapPost("/api/documents", async (Document doc, AppDbContext db) =>
     db.Documents.Add(doc);
     await db.SaveChangesAsync();
     return Results.Created($"/api/documents/{doc.Id}", doc);
-});
+}).WithTags("Documents");
 
 app.MapDelete("/api/documents/{id:int}", async (int id, AppDbContext db) =>
 {
@@ -290,7 +300,7 @@ app.MapDelete("/api/documents/{id:int}", async (int id, AppDbContext db) =>
     db.Documents.Remove(doc);
     await db.SaveChangesAsync();
     return Results.NoContent();
-});
+}).WithTags("Documents");
 
 // ════════════════════════════════════════
 //  DASHBOARD
@@ -312,11 +322,28 @@ app.MapGet("/api/dashboard", async (AppDbContext db) =>
         .Select(g => new { Status = g.Key, Count = g.Count() })
         .ToListAsync();
 
+    var tasksByPriority = await db.Tasks
+        .GroupBy(t => t.Priority)
+        .Select(g => new { Priority = g.Key, Count = g.Count() })
+        .ToListAsync();
+
     var recentTasks = await db.Tasks
         .Include(t => t.Assignee)
         .Include(t => t.Project)
         .OrderByDescending(t => t.UpdatedAt)
-        .Take(5)
+        .Take(10)
+        .ToListAsync();
+
+    var projectStats = await db.Projects
+        .Include(p => p.Tasks)
+        .Select(p => new
+        {
+            p.Id,
+            p.Name,
+            p.Status,
+            Total = p.Tasks.Count,
+            Done = p.Tasks.Count(t => t.Status == "Done")
+        })
         .ToListAsync();
 
     return Results.Ok(new
@@ -325,8 +352,10 @@ app.MapGet("/api/dashboard", async (AppDbContext db) =>
         activeTasks,
         tasksDueToday,
         tasksByStatus,
-        recentTasks
+        tasksByPriority,
+        recentTasks,
+        projectStats
     });
-});
+}).WithTags("Dashboard");
 
 app.Run();
